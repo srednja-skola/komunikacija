@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Komunikacijski stilovi</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7fafc; --card:#ffffff; --ink:#223040; --muted:#5d6c7f; --line:#e1e8ef;
+  --accent:#25758f; --accent-ink:#ffffff; --guest:#eff4f8; --me:#e3f5f1;
+  --ok:#1d7a4c; --ok-bg:#e8f7ee; --bad:#b42318; --bad-bg:#fff0ee;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:linear-gradient(#eef7fb, var(--bg) 260px) no-repeat, var(--bg); color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+#app{max-width:760px; margin:0 auto; padding:0 1rem 3rem}
+header.top{padding:1.4rem 0 .4rem}
+header.top h1{margin:0; font-size:1.55rem; line-height:1.25}
+header.top p{margin:.3rem 0 0; color:var(--muted)}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:1rem; padding:1.2rem 1.3rem; margin-top:1rem; box-shadow:0 1px 3px rgba(34,48,64,.05)}
+.card h2{margin:0 0 .5rem; font-size:1.1rem}
+
+button.primary{
+  font:inherit; font-weight:600; cursor:pointer; border:0; border-radius:.8rem;
+  padding:.8rem 1.4rem; background:var(--accent); color:var(--accent-ink);
+}
+button.primary:hover{filter:brightness(1.08)}
+button.primary:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+
+/* progress */
+#progress{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  padding:.7rem 0 .6rem; border-bottom:1px solid var(--line);
+}
+#progress .row{display:flex; justify-content:space-between; font-size:.9rem; color:var(--muted); margin-bottom:.4rem}
+.track{height:.5rem; background:var(--line); border-radius:1rem; overflow:hidden}
+#bar{height:100%; width:0; background:var(--accent); transition:width .4s ease}
+
+/* primjer */
+#chat{padding-top:1rem}
+.example{
+  padding:1rem 1.15rem; border-radius:1rem; background:var(--guest);
+  line-height:1.55; animation:pop .25s ease-out;
+}
+.example .sit{margin:0 0 .7rem; color:var(--muted); font-size:.95rem}
+.example .quote{margin:0; font-size:1.08rem; font-weight:500}
+.verdict{
+  margin:.7rem 0 .6rem; padding:.7rem .9rem; border:1px solid #9fd5b6; background:var(--ok-bg);
+  border-radius:.9rem; font-size:.95rem; animation:pop .25s ease-out;
+}
+.verdict .st{font-weight:700; color:var(--ok)}
+
+/* choices */
+#choices{margin-top:1.2rem; padding:1rem 1rem 1.1rem; border:1px solid var(--line); border-radius:1rem; background:var(--card); box-shadow:0 1px 3px rgba(34,48,64,.05)}
+#choices h2{margin:0 0 .2rem; font-size:1rem}
+#choices h2:focus{outline:none}
+#choices .sub{margin:0 0 .4rem; font-size:.88rem; color:var(--muted)}
+#next{margin-top:1rem; text-align:center}
+.choice{
+  display:flex; gap:.75rem; width:100%; text-align:left; padding:.8rem .9rem; margin:.55rem 0 0;
+  border:2px solid var(--line); border-radius:.8rem; background:transparent; color:inherit;
+  font:inherit; line-height:1.45; cursor:pointer;
+}
+.choice:hover{border-color:var(--accent); background:#f4fafc}
+.choice:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.letter{
+  flex:none; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center;
+  font-size:.82rem; font-weight:700; background:#e3ebf2; color:var(--ink); margin-top:.05rem;
+}
+.txt{display:block; flex:1}
+.name{font-weight:600}
+.why{display:block; margin-top:.5rem; font-size:.9rem; color:var(--bad); font-weight:500}
+.choice.wrong{border-color:#e8a29b; background:var(--bad-bg); cursor:default; animation:shake .3s}
+.choice.wrong:hover{border-color:#e8a29b; background:var(--bad-bg)}
+.choice.wrong .letter{background:var(--bad); color:#fff}
+.choice.right{border-color:#7cc79b; background:var(--ok-bg); cursor:default}
+.choice.right:hover{border-color:#7cc79b; background:var(--ok-bg)}
+.choice.right .letter{background:var(--ok); color:#fff}
+.choice.locked{cursor:default; opacity:.55}
+.choice.locked:hover{border-color:var(--line); background:transparent}
+
+/* result */
+#result h2{margin:0 0 .3rem; font-size:1.3rem}
+#result h2:focus{outline:none}
+.score{font-size:2rem; font-weight:700; margin:.2rem 0; color:var(--accent)}
+.res{list-style:none; margin:.8rem 0 1.1rem; padding:0}
+.res li{display:flex; gap:.6rem; padding:.45rem 0; border-top:1px solid var(--line)}
+.res .ico{flex:none; width:1.3rem; font-weight:700}
+.res .good{color:var(--ok)}
+.res .meh{color:var(--bad)}
+.res small{display:block; margin-top:.1rem; color:var(--muted)}
+
+@keyframes pop{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important; transition:none!important}
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+
+  <noscript><div class="card">Za rad aplikacije potrebno je uključiti JavaScript u pregledniku.</div></noscript>
+
+  <section id="game">
+    <div id="progress">
+      <div class="row"><span id="stepLabel"></span><span id="errCount"></span></div>
+      <div class="track"><div id="bar"></div></div>
+    </div>
+    <div id="chat" role="log" aria-live="polite" aria-label="Primjeri"></div>
+    <div id="choices" hidden></div>
+    <div id="next" hidden></div>
+    <div id="result" class="card" hidden></div>
+  </section>
+</main>
+
+<!-- ===========================================================
+     PODACI – ovdje se mogu uređivati tekstovi.
+     styles: tri ponuđena odgovora (redoslijed je fiksan).
+     items: situation (opis situacije), quote (izjava), style (točan
+     odgovor), explain (objašnjenje nakon točnog odgovora),
+     label (za završni pregled).
+     =========================================================== -->
+<script>
+const SCENARIO = {
+  title: "Komunikacijski stilovi",
+  subtitle: "Asertivni, submisivni ili agresivni",
+  styles: [
+    { key: "asertivni",  name: "Asertivni",
+      wrong: "Nije asertivno. Asertivna izjava jasno i pristojno kaže što osoba misli ili osjeća, bez napada na drugoga i bez povlačenja." },
+    { key: "submisivni", name: "Submisivni",
+      wrong: "Nije submisivno. Submisivna izjava popušta, ispričava se ili skriva vlastite potrebe kako bi se izbjegao sukob." },
+    { key: "agresivni",  name: "Agresivni",
+      wrong: "Nije agresivno. Agresivna izjava napada, optužuje ili omalovažava drugu osobu bez obzira na njezine osjećaje." }
+  ],
+  items: [
+    {
+      label: "Termini za projekt",
+      situation: "Dogovoreni su termini za rad na projektu, međutim termini svim učenicima odgovaraju, samo tebi ne. Ti kažeš:",
+      quote: "„Pretpostavljam da je u redu. Neću uvijek moći biti prisutan, ali nema veze, ionako ne možemo napraviti tako da svima odgovara.”",
+      style: "submisivni",
+      explain: "Popušta („pretpostavljam da je u redu“) i odustaje od vlastite potrebe, iako mu termin ne odgovara."
+    },
+    {
+      label: "Završetak razgovora mobitelom",
+      situation: "Pričaš već dulje mobitelom s prijateljicom, ali želiš završiti razgovor i kažeš:",
+      quote: "„Jako mi je žao, ali moram nastaviti dalje sa zadaćom. Nadam se da se nećeš naljutiti.”",
+      style: "asertivni",
+      explain: "Jasno kaže da mora završiti razgovor i navodi razlog (zadaća), a pritom pristojno vodi računa o osjećajima prijateljice."
+    },
+    {
+      label: "Suprotno mišljenje u raspravi",
+      situation: "U raspravi netko kaže mišljenje suprotno tvom, na što ti kažeš:",
+      quote: "„Ne govori gluposti.”",
+      style: "agresivni",
+      explain: "Omalovažava tuđe mišljenje („gluposti“) umjesto da iznese vlastito stajalište."
+    },
+    {
+      label: "Poster s učenikom",
+      situation: "Radiš poster s učenikom iz razreda koji je napravio nekoliko pogrešaka i obraćaš mu se:",
+      quote: "„Ne bi li mogao biti pažljiviji?”",
+      style: "agresivni",
+      explain: "Pitanje zvuči pristojno, ali zapravo prikriveno kritizira i prebacuje krivnju, bez konkretne povratne informacije o tome što treba popraviti."
+    },
+    {
+      label: "Prekidanje u razgovoru",
+      situation: "Netko te prekida dok pričaš pa kažeš:",
+      quote: "„Oprosti, želim ti ovo ispričati do kraja.”",
+      style: "asertivni",
+      explain: "Pristojno i jasno traži da ga se sasluša do kraja, bez optuživanja."
+    },
+    {
+      label: "Kašnjenje na nastavu (1)",
+      situation: "Učenik često kasni na nastavu, stoga nastavnik kaže:",
+      quote: "„Kada kasnite, prekidate moj tok misli i kako biste mogli odraditi zadatak moram ponavljati ono što sam rekao, što nam oduzima puno vremena.”",
+      style: "asertivni",
+      explain: "Opisuje ponašanje i njegove posljedice („kada kasnite… oduzima puno vremena“), bez napada na osobu."
+    },
+    {
+      label: "Kašnjenje na nastavu (2)",
+      situation: "Učenik često kasni na nastavu, stoga nastavnik kaže:",
+      quote: "„Ova vaša kašnjenja me iritiraju.”",
+      style: "agresivni",
+      explain: "Kritizira i izražava iritaciju umjesto da opiše što kašnjenje uzrokuje, pa zvuči kao napad na učenike."
+    },
+    {
+      label: "Prezentacija",
+      situation: "Red je na tvoju prijateljicu da prezentira zajednički rad, što ona želi izbjeći pa te traži da ti ponovno prezentiraš. Ti odgovaraš:",
+      quote: "„Malo me boli glava, ali ako baš želiš, u redu, prezentirat ću.”",
+      style: "submisivni",
+      explain: "Popušta zahtjevu („ali ako baš želiš, u redu“) i slabašno se opravdava glavoboljom, umjesto da jasno kaže što misli."
+    },
+    {
+      label: "Djevojka i dečko",
+      situation: "Djevojka govori svom dečku:",
+      quote: "„Misliš samo na samog sebe, baš te briga za mene.”",
+      style: "agresivni",
+      explain: "Optužuje i generalizira („misliš samo na sebe“, „baš te briga“) umjesto da opiše što osjeća i što joj treba."
+    },
+    {
+      label: "Posudba novca",
+      situation: "Prijatelj te ponovno traži da mu posudiš novce, nakon što je već posudio i nije ti vratio. Kažeš mu:",
+      quote: "„Dao bih ti, ali nemam dovoljno.”",
+      style: "submisivni",
+      explain: "Ne kaže jasno „ne“, nego traži izliku („nemam dovoljno“) kako bi izbjegao neugodan razgovor."
+    },
+    {
+      label: "Propao izlet",
+      situation: "Plan za zajednički izlet s prijateljem je propao jer se on u zadnji trenutak predomislio, pa kažeš:",
+      quote: "„Zatečen sam. Nazvat ću te kasnije kad probavim ovo.”",
+      style: "asertivni",
+      explain: "Iskreno kaže što osjeća („zatečen sam“) i traži vrijeme da se smiri, bez napada na prijatelja."
+    },
+    {
+      label: "Posudba slušalica",
+      situation: "Prijatelj te traži da mu posudiš slušalice. Odgovaraš mu:",
+      quote: "„Moje slušalice nikom ne posuđujem!”",
+      style: "agresivni",
+      explain: "Odbija oštro i uzvikom („nikom ne posuđujem!“), bez objašnjenja i bez obzira prema prijatelju."
+    },
+    {
+      label: "Očeva kritika",
+      situation: "Otac te je kritizirao pa mu kažeš:",
+      quote: "„Slažem se s nekim tvojim kritikama, ali bih radije da to kažeš na manje žestok način.”",
+      style: "asertivni",
+      explain: "Priznaje što je u kritici točno i jasno, bez napada, traži drugačiji način izražavanja."
+    },
+    {
+      label: "Pomoć oko zadatka",
+      situation: "Zamoliš prijateljicu da ti pomogne objasniti zadatak, no ona zaboravi na to pa kažeš:",
+      quote: "„U redu je, drugi put ćeš.”",
+      style: "submisivni",
+      explain: "Prešućuje da je razočaran i olako prihvaća da je prijateljica zaboravila („u redu je“), a svoju potrebu ne izražava."
+    },
+    {
+      label: "Telefonska prodaja",
+      situation: "Telefonska prodaja te zove zbog proizvoda koji ne želiš kupiti. Odgovaraš:",
+      quote: "„Hvala na informaciji, nisam zainteresiran za kupnju.”",
+      style: "asertivni",
+      explain: "Zahvaljuje, jasno i pristojno odbija i ne ispričava se."
+    },
+    {
+      label: "Frizura",
+      situation: "Frizerka ti kaže da je frizura kojom nisi zadovoljna sada posljednji modni hit, a ti kažeš:",
+      quote: "„Da, samo mislim da meni ne stoji najbolje.”",
+      style: "submisivni",
+      explain: "Najprije se slaže s frizerkom („da“), a svoje nezadovoljstvo izražava tek vrlo blago, pa u biti popušta."
+    },
+    {
+      label: "Pecivo i prijatelj",
+      situation: "Ideš si kupiti pecivo u pekarnicu. Kad te prijatelj upita gdje ideš s namjerom da i njemu kupiš, odgovaraš:",
+      quote: "„Idem na utakmicu Dinama, što misliš gdje idem?”",
+      style: "agresivni",
+      explain: "Odgovara podrugljivo („što misliš gdje idem?“) umjesto da jednostavno kaže da ne želi kupovati i za njega."
+    }
+  ]
+};
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var chatEl = $("#chat"), choicesEl = $("#choices"), nextEl = $("#next"),
+      resultEl = $("#result"), barEl = $("#bar"),
+      stepEl = $("#stepLabel"), errEl = $("#errCount");
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var items = SCENARIO.items, styles = SCENARIO.styles, n = items.length;
+  var idx = 0, attempts = [], mistakes = 0, correctFirst = 0, busy = false;
+
+  $("#title").textContent = SCENARIO.title;
+  $("#subtitle").textContent = SCENARIO.subtitle;
+  document.title = SCENARIO.title;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function wait(ms) { return reduce ? 0 : ms; }
+  function reveal(node) {
+    node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }
+  function styleByKey(k) {
+    for (var i = 0; i < styles.length; i++) if (styles[i].key === k) return styles[i];
+  }
+
+  function addExample(item) {
+    var box = el("div", "example");
+    box.appendChild(el("p", "sit", item.situation));
+    box.appendChild(el("p", "quote", item.quote));
+    chatEl.appendChild(box);
+    return box;
+  }
+
+  function addVerdict(name, text) {
+    var v = el("div", "verdict");
+    v.appendChild(el("span", "st", "✓ " + name + ". "));
+    v.appendChild(document.createTextNode(text));
+    chatEl.appendChild(v);
+    reveal(v);
+    return v;
+  }
+
+  function updateProgress() {
+    stepEl.textContent = "Primjer " + Math.min(idx + 1, n) + " od " + n;
+    errEl.textContent = "Točno: " + correctFirst + " · Pogreške: " + mistakes;
+    barEl.style.width = Math.round((idx / n) * 100) + "%";
+  }
+
+  function renderStep() {
+    var item = items[idx];
+    busy = false;
+    attempts[idx] = 0;
+    nextEl.hidden = true;
+    updateProgress();
+    chatEl.innerHTML = "";
+    window.scrollTo(0, 0);
+    addExample(item);
+
+    choicesEl.innerHTML = "";
+    choicesEl.hidden = false;
+    var h = el("h2", null, "Koji je ovo komunikacijski stil?");
+    h.tabIndex = -1;
+    choicesEl.appendChild(h);
+    choicesEl.appendChild(el("p", "sub", "Odaberi jedan od tri odgovora."));
+
+    styles.forEach(function (s, k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.setAttribute("aria-keyshortcuts", String(k + 1));
+      b.appendChild(el("span", "letter", String.fromCharCode(65 + k)));
+      b.appendChild(el("span", "txt name", s.name));
+      b.addEventListener("click", function () { pick(s, b, item); });
+      choicesEl.appendChild(b);
+    });
+    reveal(choicesEl);
+    h.focus({ preventScroll: true });
+  }
+
+  function pick(s, btn, item) {
+    if (busy || btn.getAttribute("aria-disabled") === "true") return;
+
+    if (s.key !== item.style) {
+      attempts[idx]++;
+      mistakes++;
+      updateProgress();
+      btn.classList.add("wrong");
+      btn.setAttribute("aria-disabled", "true");
+      btn.querySelector(".txt").appendChild(el("span", "why", "✗ " + s.wrong));
+      reveal(btn);
+      return;
+    }
+
+    busy = true;
+    if (attempts[idx] === 0) correctFirst++;
+    updateProgress();
+    btn.classList.add("right");
+    btn.setAttribute("aria-disabled", "true");
+    Array.prototype.forEach.call(choicesEl.querySelectorAll(".choice"), function (c) {
+      if (c !== btn) { c.setAttribute("aria-disabled", "true"); if (!c.classList.contains("wrong")) c.classList.add("locked"); }
+    });
+
+    setTimeout(function () {
+      choicesEl.hidden = true;
+      addVerdict(s.name, item.explain);
+      showNext();
+    }, wait(600));
+  }
+
+  function showNext() {
+    nextEl.innerHTML = "";
+    var last = idx >= n - 1;
+    var b = el("button", "primary", last ? "Prikaži rezultat" : "Sljedeći primjer");
+    b.type = "button";
+    b.addEventListener("click", function () {
+      nextEl.hidden = true;
+      idx++;
+      if (idx < n) renderStep(); else finish();
+    });
+    nextEl.appendChild(b);
+    nextEl.hidden = false;
+    reveal(nextEl);
+    b.focus({ preventScroll: true });
+  }
+
+  function finish() {
+    idx = n;
+    updateProgress();
+    stepEl.textContent = "Kraj";
+    barEl.style.width = "100%";
+    choicesEl.hidden = true;
+    chatEl.innerHTML = "";
+
+    var ratio = correctFirst / n, msg;
+    if (correctFirst === n) msg = "Izvrsno! Svi su stilovi prepoznati iz prvog pokušaja.";
+    else if (ratio >= 0.75) msg = "Vrlo dobro! Većina stilova prepoznata je iz prvog pokušaja.";
+    else if (ratio >= 0.5) msg = "Dobro, ali vrijedi ponoviti. Obrati pažnju na objašnjenja uz primjere.";
+    else msg = "Pokušaj ponovno. Asertivno znači jasno i pristojno, submisivno znači popuštanje, a agresivno napadanje druge osobe.";
+
+    resultEl.innerHTML = "";
+    var h = el("h2", null, "Rezultat");
+    h.tabIndex = -1;
+    resultEl.appendChild(h);
+    resultEl.appendChild(el("div", "score", correctFirst + " / " + n + " točnih iz prvog pokušaja"));
+    resultEl.appendChild(el("p", null, msg));
+
+    var ul = el("ul", "res");
+    items.forEach(function (it, i) {
+      var li = el("li");
+      var ok = attempts[i] === 0;
+      li.appendChild(el("span", "ico " + (ok ? "good" : "meh"), ok ? "✓" : "✗"));
+      var d = el("div");
+      d.appendChild(document.createTextNode((i + 1) + ". " + it.quote));
+      var sm = el("small", null, styleByKey(it.style).name + " · " + (ok ? "iz prvog pokušaja" : attempts[i] + (attempts[i] === 1 ? " pogreška" : " pogreške")));
+      d.appendChild(sm);
+      li.appendChild(d);
+      ul.appendChild(li);
+    });
+    resultEl.appendChild(ul);
+
+    var again = el("button", "primary", "Igraj ponovno");
+    again.type = "button";
+    again.addEventListener("click", start);
+    resultEl.appendChild(again);
+
+    resultEl.hidden = false;
+    reveal(resultEl);
+    h.focus({ preventScroll: true });
+  }
+
+  function start() {
+    idx = 0; attempts = []; mistakes = 0; correctFirst = 0; busy = false;
+    chatEl.innerHTML = "";
+    resultEl.hidden = true;
+    nextEl.hidden = true;
+    window.scrollTo(0, 0);
+    renderStep();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (choicesEl.hidden || busy) return;
+    var k = parseInt(e.key, 10);
+    if (k >= 1 && k <= 3) {
+      var btns = choicesEl.querySelectorAll(".choice");
+      if (btns[k - 1]) btns[k - 1].click();
+    }
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>

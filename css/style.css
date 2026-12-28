@@ -2,7 +2,7 @@
   --g-crvena: #F44336;
   --g-svijetlo-plava: #0091EA;
   --g-tamno-plava: #0D47A1;
-  --g-indigo: #1A237E;
+  --g-indigo: #304FFE;
   --g-smedja: #795548;
   --g-zelena: #008b00;
   --tamno-narancasta: #FF3D00;
@@ -10,13 +10,39 @@
   --g-zarko-zelena: #76FF03;
   --g-amber: #FFC107;
   --g-zuta: #FFEB3B;
+  --g-tamno-zuta: #FFD600;
   --g-narancasta: #FF9800;
   --g-tamno-narancasta: #FF3D00;
   --g-siva: #9E9E9E;
+  --g-lime: #CDDC39;
+  --g-ljubicasta: #E040FB;
+  --g-cyan: #00B8D4;
+  --g-smedja: #73342C;
 }
 .red {
   font-weight: bold;
   color: var(--g-crvena);
+}
+.siva {
+  background-color: var(--g-siva);
+}
+.indigo {
+  background: var(--g-indigo);
+}
+.lime {
+  background: var(--g-lime);
+}
+.ljubicasta {
+  background: var(--g-ljubicasta);
+}
+.cyan {
+  background: var(--g-cyan);
+}
+.tamno-zuta {
+  background: var(--g-tamno-zuta);
+}
+.smedja {
+  background: var(--g-smedja);
 }
 html {
   font-family: sans-serif;

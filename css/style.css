@@ -83,15 +83,15 @@ a:hover {
   opacity: 0.8;
   text-decoration: underline;
 }
-
 .naslov {
   text-align: center;
   font-weight: normal;
+  margin-bottom: -45px
 }
 .upute {
   text-align: center;
   font-weight: normal;
-  margin-bottom: -40px
+  margin-bottom: -10px
 }
 section a {
   flex: 1;
@@ -126,6 +126,9 @@ section a {
   }
   footer {
     text-align: center;
+  }
+  .naslov {
+    margin-bottom: 10px
   }
 }
 

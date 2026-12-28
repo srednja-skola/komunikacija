@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Poslovna korespondencija – Aqua d.o.o. i Restoran Panorama</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f7fafc; --card:#ffffff; --ink:#223040; --muted:#5d6c7f; --line:#e1e8ef;
+  --accent:#25758f; --accent-ink:#ffffff; --guest:#eff4f8; --me:#e3f5f1;
+  --ok:#1d7a4c; --ok-bg:#e8f7ee; --bad:#b42318; --bad-bg:#fff0ee;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:linear-gradient(#eef7fb, var(--bg) 260px) no-repeat, var(--bg); color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+#app{max-width:760px; margin:0 auto; padding:0 1rem 3rem}
+header.top{padding:1.4rem 0 .4rem}
+header.top h1{margin:0; font-size:1.5rem; line-height:1.25}
+header.top p{margin:.3rem 0 0; color:var(--muted)}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:1rem; padding:1.2rem 1.3rem; margin-top:1rem; box-shadow:0 1px 3px rgba(34,48,64,.05)}
+.card h2{margin:0 0 .5rem; font-size:1.1rem}
+.card ol, .card ul{margin:.4rem 0 0; padding-left:1.3rem}
+.card li{margin:.25rem 0}
+.hint{color:var(--muted); font-size:.9rem}
+
+button.primary{
+  font:inherit; font-weight:600; cursor:pointer; border:0; border-radius:.8rem;
+  padding:.8rem 1.4rem; background:var(--accent); color:var(--accent-ink);
+}
+button.primary:hover{filter:brightness(1.08)}
+button.primary:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+
+/* referenca (zadani podaci) */
+.ref{background:#fbfdfe; border:1px solid var(--line); border-radius:1rem; padding:1rem 1.2rem; margin-top:1rem}
+.ref summary{cursor:pointer; font-weight:700; color:var(--accent); list-style:none}
+.ref summary::-webkit-details-marker{display:none}
+.ref summary::before{content:"▸ "; display:inline-block}
+.ref[open] summary::before{content:"▾ "}
+.ref .rows{margin-top:.7rem; font-size:.94rem}
+.ref .row{display:flex; gap:.5rem; padding:.2rem 0; border-top:1px solid var(--line)}
+.ref .row:first-child{border-top:none}
+.ref .row b{flex:none; width:9rem; color:var(--muted); font-weight:600}
+.ref ul.items{margin:.5rem 0; padding-left:1.2rem; font-size:.94rem}
+.ref ul.items li{margin:.2rem 0}
+.ref table{width:100%; border-collapse:collapse; margin:.5rem 0; font-size:.94rem}
+.ref td{padding:.25rem .4rem; border-top:1px solid var(--line)}
+.ref td:last-child{text-align:right; white-space:nowrap}
+
+/* progress */
+#progress{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  padding:.7rem 0 .6rem; border-bottom:1px solid var(--line);
+}
+#progress .row{display:flex; justify-content:space-between; font-size:.9rem; color:var(--muted); margin-bottom:.35rem}
+#progress .row.stage{font-weight:700; color:var(--ink)}
+.track{height:.5rem; background:var(--line); border-radius:1rem; overflow:hidden}
+.track + .row{margin-top:.5rem}
+#stageBar{height:100%; width:0; background:var(--accent); transition:width .4s ease; opacity:.55}
+#bar{height:100%; width:0; background:var(--accent); transition:width .4s ease}
+
+/* nacrt e-maila */
+.email{
+  margin-top:1rem; padding:1.1rem 1.25rem; background:var(--card); border:1px solid var(--line);
+  border-radius:1rem; box-shadow:0 1px 3px rgba(34,48,64,.05);
+}
+.email h2{margin:0 0 .6rem; font-size:1rem; color:var(--muted); font-weight:700}
+.email .meta{font-size:.92rem; color:var(--muted); margin:0 0 .2rem}
+.email .meta b{color:var(--ink)}
+.email hr{border:none; border-top:1px solid var(--line); margin:.6rem 0}
+.email .block{margin:0 0 .8rem; animation:pop .25s ease-out}
+.email .block.price table{width:100%; border-collapse:collapse; font-size:.95rem}
+.email .block.price td{padding:.2rem .3rem}
+.email .block.price td:last-child{text-align:right}
+.email .placeholder{color:#a9b4c2; font-style:italic}
+.email .multiline{white-space:pre-line}
+
+/* choices */
+#choices{margin-top:1.2rem; padding:1rem 1rem 1.1rem; border:1px solid var(--line); border-radius:1rem; background:var(--card); box-shadow:0 1px 3px rgba(34,48,64,.05)}
+#choices h2{margin:0 0 .2rem; font-size:1rem}
+#choices h2:focus{outline:none}
+#choices .sub{margin:0 0 .4rem; font-size:.88rem; color:var(--muted)}
+#next{margin-top:1rem; text-align:center}
+.choice{
+  display:flex; gap:.75rem; width:100%; text-align:left; padding:.8rem .9rem; margin:.55rem 0 0;
+  border:2px solid var(--line); border-radius:.8rem; background:transparent; color:inherit;
+  font:inherit; line-height:1.45; cursor:pointer;
+}
+.choice:hover{border-color:var(--accent); background:#f4fafc}
+.choice:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.letter{
+  flex:none; width:1.7rem; height:1.7rem; border-radius:50%; display:grid; place-items:center;
+  font-size:.82rem; font-weight:700; background:#e3ebf2; color:var(--ink); margin-top:.05rem;
+}
+.txt{display:block; flex:1}
+.why{display:block; margin-top:.5rem; font-size:.9rem; color:var(--bad); font-weight:500}
+.choice.wrong{border-color:#e8a29b; background:var(--bad-bg); cursor:default; animation:shake .3s}
+.choice.wrong:hover{border-color:#e8a29b; background:var(--bad-bg)}
+.choice.wrong .letter{background:var(--bad); color:#fff}
+.choice.right{border-color:#7cc79b; background:var(--ok-bg); cursor:default}
+.choice.right:hover{border-color:#7cc79b; background:var(--ok-bg)}
+.choice.right .letter{background:var(--ok); color:#fff}
+.choice.locked{cursor:default; opacity:.55}
+.choice.locked:hover{border-color:var(--line); background:transparent}
+
+/* stage done / rezultat */
+#stageDone h2, #result h2{margin:0 0 .3rem; font-size:1.3rem}
+#stageDone h2:focus, #result h2:focus{outline:none}
+.score{font-size:2rem; font-weight:700; margin:.2rem 0; color:var(--accent)}
+.res{list-style:none; margin:.8rem 0 1.1rem; padding:0}
+.res li{display:flex; gap:.6rem; padding:.45rem 0; border-top:1px solid var(--line)}
+.res .ico{flex:none; width:1.3rem; font-weight:700}
+.res .good{color:var(--ok)}
+.res .meh{color:var(--bad)}
+.res small{display:block; color:var(--muted)}
+.stageList{list-style:none; margin:.6rem 0 1rem; padding:0; font-size:.95rem}
+.stageList li{display:flex; justify-content:space-between; gap:.6rem; padding:.4rem 0; border-top:1px solid var(--line)}
+.stageList li:first-child{border-top:none}
+.finalEmails details{margin-top:.8rem}
+.finalEmails summary{cursor:pointer; font-weight:700; color:var(--accent); padding:.3rem 0}
+.finalEmails .email{margin-top:.5rem}
+
+@keyframes pop{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important; transition:none!important}
+}
+</style>
+</head>
+<body>
+<main id="app">
+  <header class="top">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+
+  <noscript><div class="card">Za rad aplikacije potrebno je uključiti JavaScript u pregledniku.</div></noscript>
+
+  <section id="start" class="card">
+    <h2>Zadatak</h2>
+    <p id="intro"></p>
+    <ol>
+      <li><b>Upit</b> – restoran „Panorama” traži ponudu od dobavljača Aqua d.o.o.</li>
+      <li><b>Ponuda</b> – Aqua d.o.o. odgovara na upit cijenama i uvjetima.</li>
+      <li><b>Narudžba</b> – restoran naručuje robu na temelju ponude.</li>
+      <li><b>Reklamacija</b> – isporuka stiže neispravna, pa restoran reklamira.</li>
+    </ol>
+    <ul>
+      <li>Za svaki dio e-maila ponuđena su tri odgovora. Samo je jedan točan.</li>
+      <li>Kod pogrešnog odgovora dobiješ kratko objašnjenje i probaš ponovno.</li>
+      <li>Kod točnog odgovora taj dio ulazi u nacrt e-maila, koji raste do kraja svake faze.</li>
+      <li>Na kraju svake faze vidiš cijeli sastavljeni e-mail, a na samom kraju sva četiri e-maila zajedno.</li>
+    </ul>
+    <p class="hint">Polazni podaci za svaku fazu vidljivi su tijekom cijelog zadatka. Odgovore možeš birati i tipkama 1, 2 i 3.</p>
+    <button type="button" class="primary" id="startBtn">Započni</button>
+  </section>
+
+  <section id="game" hidden>
+    <details class="ref" id="refBox" open>
+      <summary>Polazni podaci</summary>
+      <div id="refContent"></div>
+    </details>
+
+    <div id="progress">
+      <div class="row stage"><span id="stageLabel"></span><span id="errCount"></span></div>
+      <div class="track"><div id="stageBar"></div></div>
+      <div class="row"><span id="stepLabel"></span></div>
+      <div class="track"><div id="bar"></div></div>
+    </div>
+
+    <div id="draft" class="email">
+      <h2 id="draftTitle">Nacrt e-maila</h2>
+      <p class="meta"><b>Od:</b> <span id="mFrom"></span></p>
+      <p class="meta" id="mPrima"><span class="placeholder">Prima: …</span></p>
+      <p class="meta" id="mPredmet"><span class="placeholder">Predmet: …</span></p>
+      <hr>
+      <div id="body"></div>
+    </div>
+
+    <div id="choices" hidden></div>
+    <div id="next" hidden></div>
+  </section>
+
+  <section id="stageDone" class="card" hidden>
+    <h2 id="stageDoneTitle"></h2>
+    <div class="score" id="stageDoneScore"></div>
+    <p id="stageDoneMsg"></p>
+    <div id="stageDoneEmail"></div>
+    <button type="button" class="primary" id="stageDoneNext"></button>
+  </section>
+
+  <section id="result" class="card" hidden></section>
+</main>
+
+<!-- ===========================================================
+     PODACI – ovdje se mogu uređivati tekstovi.
+     stages: key, label, title, intro, from, to (prikaz), ref (polazni podaci),
+     steps: label, kind (to/subject/body/list/price/sign), options[3],
+     correct (0=A,1=B,2=C), why za svaki netočan odgovor.
+     =========================================================== -->
+<script>
+const SCENARIO = {
+  title: "Poslovna korespondencija: upit → ponuda → narudžba → reklamacija",
+  subtitle: "Odaberi točan dio e-maila u svakoj fazi",
+  intro: "Prođi kroz cijeli niz poslovne prepiske između restorana „Panorama” i dobavljača pića Aqua d.o.o.: prvo pišeš upit, zatim (u ulozi dobavljača) ponudu, pa narudžbu i na kraju reklamaciju zbog neispravne isporuke.",
+  stages: [
+    {
+      key: "upit",
+      label: "Upit",
+      intro: "Pišeš poslovni upit u ime restorana „Panorama”, kao voditelj/ica restorana, dobavljaču pića Aqua d.o.o. Odaberi za svaki dio e-maila odgovor koji odgovara poslovnom stilu i zadanim podacima.",
+      from: "restoran.panorama@gmail.com",
+      ref: {
+        rows: [
+          ["Zadatak:", "Pišete upit kao voditelj/ica restorana „Panorama” dobavljaču pića Aqua d.o.o."],
+          ["Vaša adresa:", "restoran.panorama@gmail.com"],
+          ["Adresa primatelja:", "info@aqua.hr"]
+        ],
+        items: [
+          "Mineralna voda u bocama od 0,5 l i 1,5 l – 200 komada svake vrste",
+          "Gazirana voda u bocama od 0,5 l i 1,5 l – 200 komada svake vrste",
+          "Rok isporuke: do kraja sljedećeg tjedna"
+        ],
+        afterRows: [
+          ["Cilj upita:", "zatražiti ponudu (cijene, rok isporuke, uvjeti plaćanja)"]
+        ]
+      },
+      steps: [
+        {
+          label: "Adresa primatelja (Prima)", kind: "to",
+          options: ["info@aqua.hr", "restoran.panorama@gmail.com", "narudzbe@aqua-dostava.hr"],
+          correct: 0,
+          why: [null,
+            "To je Vaša vlastita adresa (pošiljatelj), a ne adresa primatelja.",
+            "Ova adresa nije navedena u zadatku. Primatelj je info@aqua.hr."]
+        },
+        {
+          label: "Predmet e-maila", kind: "subject",
+          options: ["Upit za ponudu – mineralna i gazirana voda", "Hitno – trebamo odgovor odmah!!!", "Narudžba pića"],
+          correct: 0,
+          why: [null,
+            "Previše uzrujan i neprofesionalan ton za prvi poslovni kontakt.",
+            "Ovo još nije narudžba, nego upit za ponudu. Netočan naziv zbunjuje primatelja."]
+        },
+        {
+          label: "Pozdrav", kind: "body",
+          options: ["Poštovani,", "Bok Aqua,", "Štovana gospodo,"],
+          correct: 0,
+          why: [null,
+            "Previše neformalno za poslovni upit nepoznatom dobavljaču.",
+            "Pretjerano formalan i zastarjeli izraz; u poslovnoj prepisci uobičajen je jednostavniji pozdrav."]
+        },
+        {
+          label: "Uvodna rečenica", kind: "body",
+          options: [
+            "Obraćamo Vam se u ime restorana „Panorama” s upitom za ponudu pića.",
+            "Netko nam je rekao da ste dobri dobavljač, pa Vam se ovim putem javljamo.",
+            "Odmah nam pošaljite cjenik za sva pića koja nudite u svojem asortimanu."
+          ],
+          correct: 0,
+          why: [null,
+            "Previše neformalno i nejasno; ne navodi jasno tko piše niti razlog obraćanja.",
+            "Previše zapovjednički ton za prvi kontakt s potencijalnim dobavljačem."]
+        },
+        {
+          label: "Specifikacija narudžbe", kind: "list",
+          options: [
+            "Mineralna voda u bocama od 0,5 l i 1,5 l – 200 komada svake vrste\nGazirana voda u bocama od 0,5 l i 1,5 l – 200 komada svake vrste\nRok isporuke: do kraja sljedećeg tjedna",
+            "Mineralna voda u bocama od 0,33 l i 1 l – 100 komada svake vrste\nGazirana voda u bocama od 0,33 l i 1 l – 100 komada svake vrste\nRok isporuke: do kraja sljedećeg tjedna",
+            "Mineralna voda u bocama od 0,5 l i 1,5 l – 200 komada svake vrste\nGazirana voda u bocama od 0,5 l i 1,5 l – 200 komada svake vrste\nRok isporuke: nije bitan, može i kasnije"
+          ],
+          correct: 0,
+          why: [null,
+            "Veličine pakiranja i količine ne odgovaraju zadatku. Provjeri polazne podatke.",
+            "Rok isporuke je bitan podatak iz zadatka (do kraja sljedećeg tjedna) i ne smije se izostaviti."]
+        },
+        {
+          label: "Pitanje o dodatnim uvjetima", kind: "body",
+          options: [
+            "Molimo Vas da nam pošaljete ponudu s cijenama, rokom isporuke i uvjetima plaćanja.",
+            "Molimo Vas da nam što prije pošaljete samo cijene za navedenu robu.",
+            "Očekujemo da nam odobrite popust prije nego što vidimo ponudu."
+          ],
+          correct: 0,
+          why: [null,
+            "Traži se samo cijena, a izostavljaju se rok isporuke i uvjeti plaćanja koji su jednako važni.",
+            "Traženje popusta unaprijed, bez poznavanja ponude, nije uobičajeno niti profesionalno."]
+        },
+        {
+          label: "Završna rečenica", kind: "body",
+          options: [
+            "Zahvaljujemo unaprijed na odgovoru i radujemo se mogućoj suradnji.",
+            "Očekujemo odgovor do sutra, inače ćemo potražiti drugog dobavljača.",
+            "Javite se kad stignete, nema žurbe."
+          ],
+          correct: 0,
+          why: [null,
+            "Postavljanje ultimatuma nije prikladno u prvom poslovnom kontaktu.",
+            "Previše opušteno za upit koji sadrži konkretan rok isporuke."]
+        },
+        {
+          label: "Pozdrav na kraju", kind: "body",
+          options: ["Srdačan pozdrav,", "Pozdrav i hvala, bok bok,", "Lijep pozdrav i puno pusa,"],
+          correct: 0,
+          why: [null,
+            "Neuobičajen i neprofesionalan završetak poslovnog e-maila.",
+            "Preintimno i neprikladno za poslovnu komunikaciju s dobavljačem."]
+        },
+        {
+          label: "Potpis", kind: "sign",
+          options: [
+            "Marko Novak\nVoditelj restorana Panorama\nrestoran.panorama@gmail.com",
+            "Marko Novak\nRestoran Panorama",
+            "Ivana Horvat\nAqua d.o.o.\nprodaja@aqua.hr"
+          ],
+          correct: 0,
+          why: [null,
+            "Nepotpun potpis: nedostaje funkcija (voditelj) i kontakt e-adresa pošiljatelja.",
+            "To su podaci dobavljača (primatelja), a potpis mora sadržavati podatke pošiljatelja upita."]
+        }
+      ]
+    },
+    {
+      key: "ponuda",
+      label: "Ponuda",
+      intro: "Pišeš poslovnu ponudu u ime tvrtke Aqua d.o.o., kao odgovor na upit restorana „Panorama” o mineralnoj i gaziranoj vodi. Odaberi za svaki dio e-maila odgovor koji odgovara poslovnom stilu i zadanim podacima.",
+      from: "prodaja@aqua.hr",
+      ref: {
+        rows: [
+          ["Zadatak:", "Pišete ponudu kao tvrtka Aqua d.o.o. na upit restorana „Panorama” o mineralnoj i gaziranoj vodi."],
+          ["Vaša adresa:", "prodaja@aqua.hr"],
+          ["Adresa primatelja:", "restoran.panorama@gmail.com"]
+        ],
+        priceRows: [
+          ["Mineralna voda 0,5 l", "0,80 €/kom"],
+          ["Mineralna voda 1,5 l", "1,20 €/kom"],
+          ["Gazirana voda 0,5 l", "0,85 €/kom"],
+          ["Gazirana voda 1,5 l", "1,30 €/kom"]
+        ],
+        afterRows: [
+          ["Uvjeti:", "dostava besplatna, rok isporuke 7 dana, plaćanje po računu (15 dana)"]
+        ]
+      },
+      steps: [
+        {
+          label: "Adresa primatelja (Prima)", kind: "to",
+          options: ["restoran.panorama@gmail.com", "prodaja@aqua.hr", "info@panorama.hr"],
+          correct: 0,
+          why: [null,
+            "To je Vaša vlastita adresa (pošiljatelj), a ne adresa primatelja.",
+            "Ova adresa nije navedena u zadatku. Primatelj je restoran.panorama@gmail.com."]
+        },
+        {
+          label: "Predmet e-maila", kind: "subject",
+          options: ["Ponuda: mineralna i gazirana voda", "Hitno – posebna ponuda samo danas!", "Re: Vaš upit od prošlog tjedna"],
+          correct: 0,
+          why: [null,
+            "Senzacionalistički naslov ne odgovara poslovnom tonu i zvuči kao reklamni spam.",
+            "Predmet je nejasan i ne govori primatelju o čemu se ponuda odnosi."]
+        },
+        {
+          label: "Pozdrav", kind: "body",
+          options: ["Poštovani,", "Bok ekipo,", "Dragi moji,"],
+          correct: 0,
+          why: [null,
+            "Previše neformalno za prvi poslovni kontakt s partnerom.",
+            "Prisan ton nije prikladan u poslovnoj komunikaciji s nepoznatim primateljem."]
+        },
+        {
+          label: "Uvodna rečenica", kind: "body",
+          options: [
+            "Zahvaljujemo na Vašem upitu te Vam u nastavku šaljemo ponudu za mineralnu i gaziranu vodu.",
+            "Aqua d.o.o. vodeći je proizvođač vode u regiji s dugogodišnjom tradicijom kvalitete.",
+            "Šaljemo Vam dopis u vezi naše suradnje, nadamo se da će Vam biti zanimljivo."
+          ],
+          correct: 0,
+          why: [null,
+            "Opće predstavljanje tvrtke ne odgovara izravno na primateljev upit.",
+            "Previše nejasno: ne spominje se što se točno nudi niti na što se e-mail odnosi."]
+        },
+        {
+          label: "Ponuda proizvoda i cijena", kind: "price",
+          options: [
+            [["Mineralna voda 0,5 l", "0,80 €/kom"], ["Mineralna voda 1,5 l", "1,20 €/kom"], ["Gazirana voda 0,5 l", "0,85 €/kom"], ["Gazirana voda 1,5 l", "1,30 €/kom"]],
+            [["Mineralna voda 0,5 l", "1,20 €/kom"], ["Mineralna voda 1,5 l", "0,80 €/kom"], ["Gazirana voda 0,5 l", "1,30 €/kom"], ["Gazirana voda 1,5 l", "0,85 €/kom"]],
+            [["Mineralna voda 0,5 l", "0,90 €/kom"], ["Mineralna voda 1,5 l", "1,10 €/kom"], ["Gazirana voda 0,5 l", "0,95 €/kom"], ["Gazirana voda 1,5 l", "1,40 €/kom"]]
+          ],
+          correct: 0,
+          why: [null,
+            "Cijene su zamijenjene između pakiranja od 0,5 l i 1,5 l. Provjeri polazne podatke.",
+            "Cijene ne odgovaraju zadanom cjeniku. Uvijek prepiši točne brojke iz polaznih podataka."]
+        },
+        {
+          label: "Uvjeti isporuke i plaćanja", kind: "body",
+          options: [
+            "Dostava je besplatna, rok isporuke iznosi 7 dana, a plaćanje se vrši po računu u roku od 15 dana.",
+            "Dostava je besplatna, rok isporuke iznosi 15 dana, a plaćanje se vrši po računu u roku od 7 dana.",
+            "Dostava se naplaćuje dodatno, rok isporuke je 7 dana, a plaćanje je potrebno unaprijed na račun."
+          ],
+          correct: 0,
+          why: [null,
+            "Brojke su zamijenjene: rok isporuke je 7 dana, a plaćanje u roku od 15 dana, ne obrnuto.",
+            "Netočno: dostava je besplatna, a plaćanje je po računu, a ne unaprijed."]
+        },
+        {
+          label: "Završna rečenica", kind: "body",
+          options: [
+            "Stojimo na raspolaganju za sva dodatna pitanja i radujemo se mogućoj suradnji.",
+            "Molimo da žurno potvrdite narudžbu jer su količine ograničene i ponuda uskoro ističe.",
+            "Javite se ako Vas nešto zanima, inače nema problema, nema žurbe s odgovorom."
+          ],
+          correct: 0,
+          why: [null,
+            "Nepotrebno stvara pritisak i žurbu, što ne odgovara profesionalnom i ljubaznom tonu ponude.",
+            "Previše mlako i neformalno za zaključak poslovne ponude."]
+        },
+        {
+          label: "Pozdrav na kraju", kind: "body",
+          options: ["Srdačan pozdrav,", "Pusa i vidimo se,", "Pozdrav i hvala, bok bok,"],
+          correct: 0,
+          why: [null,
+            "Potpuno neprikladno za poslovnu prepisku, zvuči kao poruka prijatelju.",
+            "Neuobičajen i neprofesionalan završetak poslovnog e-maila."]
+        },
+        {
+          label: "Potpis", kind: "sign",
+          options: [
+            "Ivana Horvat\nVoditeljica prodaje, Aqua d.o.o.\nprodaja@aqua.hr",
+            "Ivana Horvat\nPozdrav od cijelog tima",
+            "Marko Novak\nRestoran Panorama\nrestoran.panorama@gmail.com"
+          ],
+          correct: 0,
+          why: [null,
+            "Nepotpun potpis: nedostaju naziv tvrtke i kontakt podaci pošiljatelja.",
+            "To su podaci primatelja (restorana), a potpis mora sadržavati podatke pošiljatelja."]
+        }
+      ]
+    },
+    {
+      key: "narudzba",
+      label: "Narudžba",
+      intro: "Na temelju primljene ponude, pišeš narudžbu u ime restorana „Panorama” tvrtki Aqua d.o.o. Odaberi za svaki dio e-maila odgovor koji odgovara poslovnom stilu i podacima iz ponude.",
+      from: "restoran.panorama@gmail.com",
+      ref: {
+        rows: [
+          ["Zadatak:", "Na temelju primljene ponude od 10. lipnja 2025. sastavljate narudžbu tvrtki Aqua d.o.o."],
+          ["Vaša adresa:", "restoran.panorama@gmail.com"],
+          ["Adresa primatelja:", "prodaja@aqua.hr"]
+        ],
+        items: [
+          "Mineralna voda 0,5 l – 200 komada",
+          "Gazirana voda 1,5 l – 200 komada"
+        ],
+        afterRows: [
+          ["Uvjeti (iz ponude):", "dostava u roku 7 dana, plaćanje po računu (15 dana)"]
+        ]
+      },
+      steps: [
+        {
+          label: "Adresa primatelja (Prima)", kind: "to",
+          options: ["prodaja@aqua.hr", "restoran.panorama@gmail.com", "info@aqua.hr"],
+          correct: 0,
+          why: [null,
+            "To je Vaša vlastita adresa (pošiljatelj), a ne adresa primatelja.",
+            "Ova adresa služi za opće upite, a narudžbe se šalju na adresu prodaja@aqua.hr."]
+        },
+        {
+          label: "Predmet e-maila", kind: "subject",
+          options: ["Narudžba – mineralna i gazirana voda", "Ponuda od 10. lipnja 2025.", "Hitno – trebamo robu odmah!!!"],
+          correct: 0,
+          why: [null,
+            "To je naziv dokumenta koji ste primili, a ne predmet e-maila koji sada šaljete.",
+            "Previše uzrujan i neprofesionalan ton za poslovnu narudžbu."]
+        },
+        {
+          label: "Pozdrav", kind: "body",
+          options: ["Poštovani,", "Bok Aqua,", "Štovana gospodo,"],
+          correct: 0,
+          why: [null,
+            "Previše neformalno za poslovnu prepisku s dobavljačem.",
+            "Pretjerano formalan i zastarjeli izraz za ovakvu poslovnu komunikaciju."]
+        },
+        {
+          label: "Uvodna rečenica s pozivom na ponudu", kind: "body",
+          options: [
+            "Zahvaljujemo na dostavljenoj ponudi od 10. lipnja 2025. te naručujemo sljedeće:",
+            "Zahvaljujemo na suradnji te naručujemo robu koju ste nam ranije spomenuli.",
+            "Šaljemo Vam ponovno upit za istu robu kao i prošli put."
+          ],
+          correct: 0,
+          why: [null,
+            "Ne poziva se konkretno na datum ponude, što narudžba mora sadržavati.",
+            "Ovo je ponovno upit, a ne narudžba koja se poziva na primljenu ponudu."]
+        },
+        {
+          label: "Specifikacija narudžbe", kind: "list",
+          options: [
+            "Mineralna voda 0,5 l – 200 komada\nGazirana voda 1,5 l – 200 komada",
+            "Mineralna voda 1,5 l – 200 komada\nGazirana voda 0,5 l – 200 komada",
+            "Mineralna voda 0,5 l – 100 komada\nGazirana voda 1,5 l – 300 komada"
+          ],
+          correct: 0,
+          why: [null,
+            "Veličine pakiranja su zamijenjene. Provjeri polazne podatke za narudžbu.",
+            "Količine ne odgovaraju zadatku. Provjeri polazne podatke za narudžbu."]
+        },
+        {
+          label: "Uvjeti isporuke i plaćanja", kind: "body",
+          options: [
+            "Molimo dostavu u roku 7 dana te plaćanje po računu u roku od 15 dana, sukladno primljenoj ponudi.",
+            "Molimo dostavu u roku 15 dana te plaćanje po računu u roku od 7 dana, sukladno primljenoj ponudi.",
+            "Plaćanje ćemo izvršiti unaprijed, a dostavu očekujemo odmah po primitku e-maila."
+          ],
+          correct: 0,
+          why: [null,
+            "Brojke su zamijenjene: rok isporuke je 7 dana, a plaćanje u roku od 15 dana, ne obrnuto.",
+            "Ovo ne odgovara uvjetima iz primljene ponude (dostava 7 dana, plaćanje po računu)."]
+        },
+        {
+          label: "Završna rečenica", kind: "body",
+          options: [
+            "Unaprijed zahvaljujemo na brzoj isporuci i nastavku dobre suradnje.",
+            "Očekujemo isporuku odmah, u suprotnom otkazujemo narudžbu.",
+            "Nema žurbe s isporukom, javite se kad stignete."
+          ],
+          correct: 0,
+          why: [null,
+            "Postavljanje ultimatuma nije prikladno u poslovnoj narudžbi.",
+            "Previše opušteno za narudžbu koja se oslanja na konkretne rokove iz ponude."]
+        },
+        {
+          label: "Pozdrav na kraju", kind: "body",
+          options: ["Srdačan pozdrav,", "Pozdrav i hvala, bok bok,", "Lijep pozdrav i puno pusa,"],
+          correct: 0,
+          why: [null,
+            "Neuobičajen i neprofesionalan završetak poslovnog e-maila.",
+            "Preintimno i neprikladno za poslovnu komunikaciju s dobavljačem."]
+        },
+        {
+          label: "Potpis", kind: "sign",
+          options: [
+            "Marko Novak\nVoditelj restorana Panorama\nrestoran.panorama@gmail.com",
+            "Marko Novak\nRestoran Panorama",
+            "Ivana Horvat\nAqua d.o.o.\nprodaja@aqua.hr"
+          ],
+          correct: 0,
+          why: [null,
+            "Nepotpun potpis: nedostaje funkcija (voditelj) i kontakt e-adresa pošiljatelja.",
+            "To su podaci dobavljača (primatelja), a potpis mora sadržavati podatke pošiljatelja narudžbe."]
+        }
+      ]
+    },
+    {
+      key: "reklamacija",
+      label: "Reklamacija",
+      intro: "Isporuka po narudžbi stigla je neispravna i nepotpuna, pa pišeš reklamaciju u ime restorana „Panorama” tvrtki Aqua d.o.o. Odaberi za svaki dio e-maila odgovor koji jasno opisuje problem i traženo rješenje.",
+      from: "restoran.panorama@gmail.com",
+      ref: {
+        rows: [
+          ["Zadatak:", "Isporuka po narudžbi stigla je neispravna/nepotpuna. Pišete reklamaciju tvrtki Aqua d.o.o."],
+          ["Vaša adresa:", "restoran.panorama@gmail.com"],
+          ["Adresa primatelja:", "prodaja@aqua.hr"]
+        ],
+        items: [
+          "50 boca mineralne vode stiglo je oštećeno (puknuti čepovi)",
+          "20 boca gazirane vode stiglo je manje nego što je naručeno"
+        ],
+        afterRows: [
+          ["Tražite:", "zamjenu neispravne robe i isporuku nedostajućih boca"]
+        ]
+      },
+      steps: [
+        {
+          label: "Adresa primatelja (Prima)", kind: "to",
+          options: ["prodaja@aqua.hr", "restoran.panorama@gmail.com", "info@aqua.hr"],
+          correct: 0,
+          why: [null,
+            "To je Vaša vlastita adresa (pošiljatelj), a ne adresa primatelja.",
+            "Ova adresa služi za opće upite; reklamacija na narudžbu šalje se na prodaja@aqua.hr."]
+        },
+        {
+          label: "Predmet e-maila", kind: "subject",
+          options: ["Reklamacija – oštećena i nepotpuna isporuka", "Narudžba – mineralna i gazirana voda", "Hitno!!! Problem s robom"],
+          correct: 0,
+          why: [null,
+            "To je predmet prethodne narudžbe, a ne ove poruke koja je reklamacija.",
+            "Previše alarmantan i nejasan naslov za poslovnu reklamaciju."]
+        },
+        {
+          label: "Pozdrav", kind: "body",
+          options: ["Poštovani,", "Bok Aqua,", "Štovana gospodo,"],
+          correct: 0,
+          why: [null,
+            "Previše neformalno za poslovnu reklamaciju dobavljaču.",
+            "Pretjerano formalan i zastarjeli izraz za ovakvu poslovnu komunikaciju."]
+        },
+        {
+          label: "Pozivanje na narudžbu", kind: "body",
+          options: [
+            "Pozivamo se na našu narudžbu od 12. lipnja 2025. godine.",
+            "U vezi s nedavnom isporukom javljamo se zbog problema koji je nastao.",
+            "Kao što znate, poslali ste nam robu prošli tjedan."
+          ],
+          correct: 0,
+          why: [null,
+            "Ne poziva se na konkretan datum narudžbe, što reklamacija mora sadržavati.",
+            "Nejasno i pretpostavlja da se primatelj svega sjeća, bez konkretnog poziva na narudžbu."]
+        },
+        {
+          label: "Opis problema", kind: "list",
+          options: [
+            "50 boca mineralne vode stiglo je oštećeno (puknuti čepovi)\n20 boca gazirane vode stiglo je manje nego što je naručeno",
+            "20 boca mineralne vode stiglo je oštećeno (puknuti čepovi)\n50 boca gazirane vode stiglo je manje nego što je naručeno",
+            "50 boca mineralne vode stiglo je oštećeno (puknuti čepovi)\nOstatak isporuke navodno je stigao u redu."
+          ],
+          correct: 0,
+          why: [null,
+            "Brojke za mineralnu i gaziranu vodu su zamijenjene. Provjeri polazne podatke.",
+            "Izostavljen je drugi problem (nedostajuće boce gazirane vode), a oba se moraju navesti."]
+        },
+        {
+          label: "Traženo rješenje", kind: "body",
+          options: [
+            "Molimo zamjenu oštećenih boca mineralne vode te dostavu nedostajućih 20 boca gazirane vode.",
+            "Tražimo povrat novca za cjelokupnu narudžbu, uključujući ispravno isporučenu robu.",
+            "Molimo da što prije riješite ovaj problem na način koji smatrate prikladnim."
+          ],
+          correct: 0,
+          why: [null,
+            "Traženo rješenje je nesrazmjerno problemu; traži se zamjena i nadopuna, a ne povrat cijele narudžbe.",
+            "Preneodređeno; reklamacija mora jasno navesti traženo rješenje (zamjenu i dopunu isporuke)."]
+        },
+        {
+          label: "Završna rečenica", kind: "body",
+          options: [
+            "Vjerujemo da ćete ovaj propust brzo ispraviti te zahvaljujemo na razumijevanju.",
+            "Ako problem ne riješite odmah, prestajemo surađivati s Vama.",
+            "Nije hitno, javite se kad budete imali vremena."
+          ],
+          correct: 0,
+          why: [null,
+            "Prijetnja prekidom suradnje nije prikladan ton za prvu reklamaciju.",
+            "Reklamacija opisuje stvaran problem i ne smije djelovati kao da nije važna ili hitna."]
+        },
+        {
+          label: "Pozdrav na kraju", kind: "body",
+          options: ["Srdačan pozdrav,", "Pozdrav i hvala, bok bok,", "Lijep pozdrav i puno pusa,"],
+          correct: 0,
+          why: [null,
+            "Neuobičajen i neprofesionalan završetak poslovnog e-maila.",
+            "Preintimno i neprikladno za poslovnu komunikaciju s dobavljačem."]
+        },
+        {
+          label: "Potpis", kind: "sign",
+          options: [
+            "Marko Novak\nVoditelj restorana Panorama\nrestoran.panorama@gmail.com",
+            "Marko Novak\nRestoran Panorama",
+            "Ivana Horvat\nAqua d.o.o.\nprodaja@aqua.hr"
+          ],
+          correct: 0,
+          why: [null,
+            "Nepotpun potpis: nedostaje funkcija (voditelj) i kontakt e-adresa pošiljatelja.",
+            "To su podaci dobavljača (primatelja), a potpis mora sadržavati podatke pošiljatelja reklamacije."]
+        }
+      ]
+    }
+  ]
+};
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var startEl = $("#start"), gameEl = $("#game"), bodyEl = $("#body"),
+      choicesEl = $("#choices"), nextEl = $("#next"),
+      stageDoneEl = $("#stageDone"), resultEl = $("#result"),
+      barEl = $("#bar"), stageBarEl = $("#stageBar"),
+      stageLabelEl = $("#stageLabel"), stepEl = $("#stepLabel"), errEl = $("#errCount"),
+      mFrom = $("#mFrom"), mPrima = $("#mPrima"), mPredmet = $("#mPredmet"),
+      draftTitle = $("#draftTitle"), refContent = $("#refContent"),
+      draftEl = $("#draft");
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var stages = SCENARIO.stages, totalStages = stages.length;
+  var stageIdx = 0, idx = 0, attempts = [], stageMistakes = 0, busy = false;
+  var stageScores = [], stageArchive = [];
+
+  $("#title").textContent = SCENARIO.title;
+  $("#subtitle").textContent = SCENARIO.subtitle;
+  $("#intro").textContent = SCENARIO.intro;
+  document.title = SCENARIO.title;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function wait(ms) { return reduce ? 0 : ms; }
+  function reveal(node) {
+    node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }
+  function shuffle(arr) {
+    var idxs = arr.map(function (_, i) { return i; });
+    for (var i = idxs.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t;
+    }
+    return idxs;
+  }
+  function stripIds(node) {
+    if (node.nodeType === 1) {
+      node.removeAttribute("id");
+      Array.prototype.forEach.call(node.querySelectorAll("[id]"), function (e) { e.removeAttribute("id"); });
+    }
+    return node;
+  }
+  function currentStage() { return stages[stageIdx]; }
+
+  function renderRef(stage) {
+    var r = stage.ref;
+    refContent.innerHTML = "";
+    var rows1 = el("div", "rows");
+    r.rows.forEach(function (row) {
+      var d = el("div", "row");
+      d.appendChild(el("b", null, row[0]));
+      d.appendChild(el("span", null, row[1]));
+      rows1.appendChild(d);
+    });
+    refContent.appendChild(rows1);
+    if (r.items) {
+      var ul = el("ul", "items");
+      r.items.forEach(function (it) { ul.appendChild(el("li", null, it)); });
+      refContent.appendChild(ul);
+    }
+    if (r.priceRows) {
+      var tbl = document.createElement("table");
+      r.priceRows.forEach(function (row) {
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", null, row[0]));
+        tr.appendChild(el("td", null, row[1]));
+        tbl.appendChild(tr);
+      });
+      refContent.appendChild(tbl);
+    }
+    if (r.afterRows) {
+      var rows2 = el("div", "rows");
+      r.afterRows.forEach(function (row) {
+        var d = el("div", "row");
+        d.appendChild(el("b", null, row[0]));
+        d.appendChild(el("span", null, row[1]));
+        rows2.appendChild(d);
+      });
+      refContent.appendChild(rows2);
+    }
+  }
+
+  function renderOptionContent(container, step, optIndex) {
+    if (step.kind === "price") {
+      var tbl = document.createElement("table");
+      step.options[optIndex].forEach(function (row) {
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td"); td1.textContent = row[0];
+        var td2 = document.createElement("td"); td2.style.textAlign = "right"; td2.textContent = row[1];
+        tr.appendChild(td1); tr.appendChild(td2);
+        tbl.appendChild(tr);
+      });
+      container.appendChild(tbl);
+    } else {
+      String(step.options[optIndex]).split("\n").forEach(function (line, i, arr) {
+        container.appendChild(document.createTextNode(line));
+        if (i < arr.length - 1) container.appendChild(document.createElement("br"));
+      });
+    }
+  }
+
+  function updateProgress() {
+    var stage = currentStage();
+    var n = stage.steps.length;
+    stageLabelEl.textContent = "Faza " + (stageIdx + 1) + " od " + totalStages + " – " + stage.label;
+    errEl.textContent = "Pogreške: " + stageMistakes;
+    stepEl.textContent = "Dio " + Math.min(idx + 1, n) + " od " + n;
+    var overall = (stageIdx + idx / n) / totalStages;
+    stageBarEl.style.width = Math.round(overall * 100) + "%";
+    barEl.style.width = Math.round((idx / n) * 100) + "%";
+  }
+
+  function renderStep() {
+    var stage = currentStage();
+    var step = stage.steps[idx];
+    busy = false;
+    attempts[idx] = 0;
+    nextEl.hidden = true;
+    updateProgress();
+
+    choicesEl.innerHTML = "";
+    choicesEl.hidden = false;
+    var h = el("h2", null, step.label + " – koji je odgovor točan?");
+    h.tabIndex = -1;
+    choicesEl.appendChild(h);
+    choicesEl.appendChild(el("p", "sub", "Odaberi jedan od tri odgovora."));
+
+    var order = shuffle(step.options);
+    order.forEach(function (origIndex, k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.setAttribute("aria-keyshortcuts", String(k + 1));
+      b.appendChild(el("span", "letter", String.fromCharCode(65 + k)));
+      var txt = el("span", "txt");
+      renderOptionContent(txt, step, origIndex);
+      b.appendChild(txt);
+      b.addEventListener("click", function () { pick(origIndex, b, step, txt); });
+      choicesEl.appendChild(b);
+    });
+    reveal(choicesEl);
+    h.focus({ preventScroll: true });
+  }
+
+  function pick(origIndex, btn, step, txt) {
+    if (busy || btn.getAttribute("aria-disabled") === "true") return;
+
+    if (origIndex !== step.correct) {
+      attempts[idx]++;
+      stageMistakes++;
+      updateProgress();
+      btn.classList.add("wrong");
+      btn.setAttribute("aria-disabled", "true");
+      txt.appendChild(el("span", "why", "✗ Nije točno: " + step.why[origIndex]));
+      reveal(btn);
+      return;
+    }
+
+    busy = true;
+    btn.classList.add("right");
+    btn.setAttribute("aria-disabled", "true");
+    Array.prototype.forEach.call(choicesEl.querySelectorAll(".choice"), function (c) {
+      if (c !== btn) { c.setAttribute("aria-disabled", "true"); if (!c.classList.contains("wrong")) c.classList.add("locked"); }
+    });
+
+    setTimeout(function () {
+      choicesEl.hidden = true;
+      addToDraft(step);
+      showNext();
+    }, wait(500));
+  }
+
+  function addToDraft(step) {
+    if (step.kind === "to") {
+      mPrima.innerHTML = "";
+      mPrima.appendChild(el("b", null, "Prima: "));
+      mPrima.appendChild(document.createTextNode(step.options[step.correct]));
+      return;
+    }
+    if (step.kind === "subject") {
+      mPredmet.innerHTML = "";
+      mPredmet.appendChild(el("b", null, "Predmet: "));
+      mPredmet.appendChild(document.createTextNode(step.options[step.correct]));
+      return;
+    }
+    var block = el("p", "block");
+    if (step.kind === "price") {
+      block.classList.add("price");
+      var tbl = document.createElement("table");
+      step.options[step.correct].forEach(function (row) {
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td"); td1.textContent = row[0];
+        var td2 = document.createElement("td"); td2.textContent = row[1];
+        tr.appendChild(td1); tr.appendChild(td2);
+        tbl.appendChild(tr);
+      });
+      block.appendChild(tbl);
+    } else if (step.kind === "sign" || step.kind === "list") {
+      block.classList.add("multiline");
+      block.textContent = step.options[step.correct];
+    } else {
+      block.textContent = step.options[step.correct];
+    }
+    bodyEl.appendChild(block);
+    reveal(block);
+  }
+
+  function showNext() {
+    var stage = currentStage();
+    var n = stage.steps.length;
+    nextEl.innerHTML = "";
+    var last = idx >= n - 1;
+    var b = el("button", "primary", last ? ("Dovrši fazu: " + stage.label) : "Sljedeći dio e-maila");
+    b.type = "button";
+    b.addEventListener("click", function () {
+      nextEl.hidden = true;
+      idx++;
+      if (idx < n) renderStep(); else finishStage();
+    });
+    nextEl.appendChild(b);
+    nextEl.hidden = false;
+    reveal(nextEl);
+    b.focus({ preventScroll: true });
+  }
+
+  function scoreMsg(first, n) {
+    var ratio = first / n;
+    if (first === n) return "Izvrsno! Cijeli e-mail sastavljen je iz prvog pokušaja.";
+    if (ratio >= 0.75) return "Vrlo dobro! Većina dijelova e-maila bila je točna iz prvog pokušaja.";
+    if (ratio >= 0.5) return "Dobro, ali vrijedi ponoviti. Obrati pažnju na objašnjenja uz pogrešne odgovore.";
+    return "Pokušaj ponovno. Pazi na poslovni ton i točnost podataka iz polaznih informacija.";
+  }
+
+  function finishStage() {
+    var stage = currentStage();
+    var n = stage.steps.length;
+    var first = attempts.filter(function (a) { return a === 0; }).length;
+    stageScores.push({ label: stage.label, first: first, n: n, mistakes: stageMistakes });
+
+    var clone = stripIds(draftEl.cloneNode(true));
+    clone.classList.remove("email");
+    var wrap = el("div", "email");
+    while (clone.firstChild) wrap.appendChild(clone.firstChild);
+    stageArchive.push({ label: stage.label, node: wrap });
+
+    gameEl.hidden = true;
+
+    var isLast = stageIdx >= totalStages - 1;
+    $("#stageDoneTitle").textContent = "Faza dovršena: " + stage.label;
+    $("#stageDoneScore").textContent = first + " / " + n + " točno iz prvog pokušaja";
+    $("#stageDoneMsg").textContent = scoreMsg(first, n);
+    var emailHost = $("#stageDoneEmail");
+    emailHost.innerHTML = "";
+    emailHost.appendChild(wrap.cloneNode(true));
+    var nextBtn = $("#stageDoneNext");
+    nextBtn.textContent = isLast ? "Prikaži ukupan rezultat" : ("Nastavi na sljedeću fazu: " + stages[stageIdx + 1].label);
+    nextBtn.onclick = function () {
+      stageDoneEl.hidden = true;
+      if (isLast) { showFinalResults(); } else { stageIdx++; startStage(); }
+    };
+
+    stageDoneEl.hidden = false;
+    reveal(stageDoneEl);
+    $("#stageDoneTitle").focus({ preventScroll: true });
+  }
+
+  function showFinalResults() {
+    var totalFirst = stageScores.reduce(function (s, x) { return s + x.first; }, 0);
+    var totalN = stageScores.reduce(function (s, x) { return s + x.n; }, 0);
+
+    resultEl.innerHTML = "";
+    var h = el("h2", null, "Ukupan rezultat");
+    h.tabIndex = -1;
+    resultEl.appendChild(h);
+    resultEl.appendChild(el("div", "score", totalFirst + " / " + totalN + " točno iz prvog pokušaja"));
+    resultEl.appendChild(el("p", null, scoreMsg(totalFirst, totalN)));
+
+    var ul = el("ul", "stageList");
+    stageScores.forEach(function (s) {
+      var li = el("li");
+      li.appendChild(el("span", null, s.label));
+      li.appendChild(el("span", null, s.first + " / " + s.n + (s.mistakes ? " (" + s.mistakes + (s.mistakes === 1 ? " pogreška)" : " pogreške)") : "")));
+      ul.appendChild(li);
+    });
+    resultEl.appendChild(ul);
+
+    resultEl.appendChild(el("h2", null, "Kompletna korespondencija"));
+    var emailsWrap = el("div", "finalEmails");
+    stageArchive.forEach(function (a, i) {
+      var det = document.createElement("details");
+      det.open = true;
+      var sum = document.createElement("summary");
+      sum.textContent = (i + 1) + ". " + a.label;
+      det.appendChild(sum);
+      det.appendChild(a.node.cloneNode(true));
+      emailsWrap.appendChild(det);
+    });
+    resultEl.appendChild(emailsWrap);
+
+    var again = el("button", "primary", "Ponovi sve ispočetka");
+    again.type = "button";
+    again.style.marginTop = "1rem";
+    again.addEventListener("click", startApp);
+    resultEl.appendChild(again);
+
+    resultEl.hidden = false;
+    reveal(resultEl);
+    h.focus({ preventScroll: true });
+  }
+
+  function startStage() {
+    var stage = currentStage();
+    idx = 0; attempts = []; stageMistakes = 0; busy = false;
+    bodyEl.innerHTML = "";
+    mFrom.textContent = stage.from;
+    mPrima.innerHTML = ""; mPrima.appendChild(el("span", "placeholder", "Prima: …"));
+    mPredmet.innerHTML = ""; mPredmet.appendChild(el("span", "placeholder", "Predmet: …"));
+    draftTitle.textContent = "Nacrt e-maila – " + stage.label;
+    renderRef(stage);
+    stageDoneEl.hidden = true;
+    resultEl.hidden = true;
+    nextEl.hidden = true;
+    startEl.hidden = true;
+    gameEl.hidden = false;
+    window.scrollTo(0, 0);
+    renderStep();
+  }
+
+  function startApp() {
+    stageIdx = 0; stageScores = []; stageArchive = [];
+    startStage();
+  }
+
+  $("#startBtn").addEventListener("click", startApp);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (gameEl.hidden || choicesEl.hidden || busy) return;
+    var k = parseInt(e.key, 10);
+    if (k >= 1 && k <= 3) {
+      var btns = choicesEl.querySelectorAll(".choice");
+      if (btns[k - 1]) btns[k - 1].click();
+    }
+  });
+})();
+</script>
+</body>
+</html>
